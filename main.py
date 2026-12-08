@@ -1,16 +1,29 @@
 from src.ingestion.fetcher import fetch_stock_data
 from src.ingestion.validator import validate_stock_data
-from src.ingestion.storage import save_stock_data
 
-symbol = "CUPID.NS"
+from src.connectors.repositery import (
+    register_company,
+    save_market_data
+)
 
-data = fetch_stock_data(symbol, period="1y")
+symbol = "SBIN.NS"
+interval = "1d"
+
+data = fetch_stock_data(
+    symbol,
+    period="1y",
+    interval=interval
+)
+print(data.isnull().sum())
+
+required = ["Open", "High", "Low", "Close", "Volume"]
+
+print(data[data[required].isnull().any(axis=1)])
 
 if validate_stock_data(data):
-    print("Data validation successful!")
 
-    filepath = save_stock_data(data, symbol)
+    register_company(symbol, "State Bank of India")
 
-    print(f"Data saved to {filepath}")
+    count = save_market_data(data, interval)
 
-print(data.head())
+    print(f"{count} candles processed successfully!")

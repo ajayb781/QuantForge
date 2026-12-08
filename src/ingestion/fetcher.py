@@ -25,6 +25,16 @@ def fetch_stock_data(
     data = data.reset_index()
     data = data.rename(columns={"Datetime": "Date"})
     data["Symbol"] = symbol
+
+    required = ["Open", "High", "Low", "Close", "Volume"]
+
+    before = len(data)
+
+    data = data.dropna(subset=required)
+
+    after = len(data)
+
+    print(f"Removed {before - after} incomplete candles")
     data["Change_pct"] = (data["Close"].pct_change() * 100).round(2)
 
 
