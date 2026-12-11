@@ -7,6 +7,8 @@ from src.portfolio.portfolio_manager import PortfolioManager
 from src.risk.risk_manager import RiskManager
 from src.execution.execution_engine import ExecutionEngine
 from src.backtesting.benchmark import BuyAndHoldBenchmark
+from src.analytics.metrics import PerformanceMetrics
+from src.analytics.trade_analytics import TradeAnalytics
 
 class BacktestRunner:
 
@@ -78,6 +80,29 @@ class BacktestRunner:
         strategy_return = (
             net_profit / config.initial_capital
         ) * 100
+
+        metrics = PerformanceMetrics(
+            engine.equity_history,
+            self.config.initial_capital
+        )
+
+        trade_analytics = TradeAnalytics(
+            portfolio.trade_history
+        )
+
+        performance_summary = {
+            "total_return": metrics.total_return(),
+            "cagr": metrics.cagr(),
+            "max_drawdown": metrics.max_drawdown(),
+            "annualized_volatility": (
+                metrics.annualized_volatility()
+            ),
+            "sharpe_ratio": metrics.sharpe_ratio(),
+            "sortino_ratio": metrics.sortino_ratio()
+        }
+
+        trade_summary = trade_analytics.summary()
+
         return {
             "symbol": config.symbol,
             "initial_capital": config.initial_capital,
@@ -106,5 +131,10 @@ class BacktestRunner:
 
             "benchmark_equity_history": (
                 benchmark["equity_history"]
-            )
+            ),
+            "performance_metrics": performance_summary,
+
+            "trade_metrics": trade_summary,
+
+            "closed_trades": trade_analytics.closed_trades
         }

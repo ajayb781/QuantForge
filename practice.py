@@ -1,37 +1,50 @@
-from src.connectors.backtest_repository import (
-    get_backtest_runs,
-    get_backtest_trades
+from pprint import pprint
+
+from src.backtesting.config import BacktestConfig
+from src.backtesting.runner import BacktestRunner
+
+
+config = BacktestConfig(
+    symbol="SBIN.NS",
+    initial_capital=100000,
+    fast_period=10,
+    slow_period=30
 )
 
-runs = get_backtest_runs()
+result = BacktestRunner(config).run()
 
-print("Total saved backtests:", len(runs))
+print("\n========== PERFORMANCE METRICS ==========")
 
-for run in runs:
+pprint(result["performance_metrics"])
 
-    print(
-        "ID:", run["backtest_id"],
-        "| Symbol:", run["symbol"],
-        "| Return:", round(run["return_pct"], 2)
-    )
+print("\n========== TRADE METRICS ==========")
 
-if runs:
+pprint(result["trade_metrics"])
 
-    latest_id = runs[0]["backtest_id"]
+print("\n========== VALIDATION ==========")
 
-    trades = get_backtest_trades(latest_id)
+assert abs(
+    result["performance_metrics"]["total_return"]
+    - result["return_pct"]
+) < 1e-6
 
-    print("\nLatest backtest trades:")
+assert abs(
+    result["trade_metrics"]["net_realized_pnl"]
+    - result["realized_pnl"]
+) < 1e-6
 
-    for trade in trades:
+assert abs(
+    result["realized_pnl"]
+    + result["unrealized_pnl"]
+    - result["net_profit"]
+) < 1e-6
 
-        print(
-            trade["timestamp"],
-            trade["side"],
-            trade["quantity"],
-            trade["fill_price"]
-        )
+assert (
+    result["trade_metrics"]["closed_trades"]
+    ==
+    result["trade_metrics"]["winning_trades"]
+    + result["trade_metrics"]["losing_trades"]
+    + result["trade_metrics"]["breakeven_trades"]
+)
 
-    assert len(trades) == runs[0]["total_executions"]
-
-    print("\nDatabase consistency check passed!")
+print("All analytics validation checks passed!")
