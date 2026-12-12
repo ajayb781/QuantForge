@@ -1,0 +1,46 @@
+from src.ingestion.fetcher import fetch_stock_data
+from src.ingestion.validator import validate_stock_data
+
+from src.connectors.repositery import (
+    register_company,
+    save_market_data,
+    get_market_data
+)
+
+
+def sync_stock_data(
+    symbol: str,
+    company_name: str,
+    force_refresh: bool = False
+):
+
+    existing_data = get_market_data(symbol, "1d")
+
+    if not existing_data.empty and not force_refresh:
+
+        return {
+            "symbol": symbol,
+            "source": "database",
+            "total_candles": len(existing_data)
+        }
+
+    data = fetch_stock_data(
+        symbol,
+        period="2y",
+        interval="1d"
+    )
+
+    validate_stock_data(data)
+
+    register_company(symbol, company_name)
+
+    save_market_data(data, interval="1d")
+
+    stored_data = get_market_data(symbol, "1d")
+
+    return {
+        "symbol": symbol,
+        "source": "yahoo_finance",
+        "downloaded_candles": len(data),
+        "total_candles": len(stored_data)
+    }
