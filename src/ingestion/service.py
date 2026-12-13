@@ -1,6 +1,10 @@
 from src.ingestion.fetcher import fetch_stock_data
 from src.ingestion.validator import validate_stock_data
 
+from src.cache.cache_manager import CacheManager
+
+cache = CacheManager()
+
 from src.connectors.repositery import (
     register_company,
     save_market_data,
@@ -35,6 +39,14 @@ def sync_stock_data(
     register_company(symbol, company_name)
 
     save_market_data(data, interval="1d")
+    
+    cache_key = f"market_data:{symbol}:1d"
+
+    cache.delete(cache_key)
+
+    print(f"CACHE INVALIDATED: {symbol}")
+
+    
 
     stored_data = get_market_data(symbol, "1d")
 

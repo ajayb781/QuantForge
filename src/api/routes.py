@@ -12,9 +12,11 @@ from src.backtesting.optimizer import StrategyOptimizer
 
 from fastapi import Query
 from src.ingestion.stock_search import search_stocks
-
+from time import perf_counter
 from src.api.schemas import StockSyncRequest
 from src.ingestion.service import sync_stock_data
+
+from src.cache.cache_manager import CacheManager
 
 from src.connectors.backtest_repository import (
     save_backtest,
@@ -27,24 +29,38 @@ router = APIRouter()
 
 
 @router.get("/market-data")
-def market_data(
-    symbol: str = "SBIN.NS"
-):
+def market_data(symbol: str = "SBIN.NS"):
+    start_time = perf_counter()
+    cache_key = f"market_data:{symbol}:1d"
+
+    cached_data = cache.get(cache_key)
+
+    if cached_data is not None:
+
+        elapsed_ms = (perf_counter() - start_time) * 1000
+
+        print(f"CACHE HIT: {symbol} | {elapsed_ms:.3f} ms")
+
+        return {
+            **cached_data,
+            "source": "redis",
+            "response_time_ms": round(elapsed_ms, 3)
+        }
+
+    print(f"CACHE MISS: {symbol}")
 
     data = get_market_data(symbol, "1d")
 
     if data.empty:
-
         raise HTTPException(
             status_code=404,
             detail="Market data not found"
         )
 
-    records = []
+    candles = []
 
     for row in data.itertuples(index=False):
-
-        records.append({
+        candles.append({
             "timestamp": row.Date.isoformat(),
             "symbol": row.Symbol,
             "open": float(row.Open),
@@ -54,11 +70,23 @@ def market_data(
             "volume": int(row.Volume)
         })
 
-    return {
+    result = {
         "symbol": symbol,
         "interval": "1d",
-        "total_candles": len(records),
-        "candles": records
+        "total_candles": len(candles),
+        "candles": candles
+    }
+
+    cache.set(cache_key, result, ttl=300)
+
+    elapsed_ms = (perf_counter() - start_time) * 1000
+
+    print(f"CACHE MISS: {symbol} | {elapsed_ms:.3f} ms")
+
+    return {
+        **result,
+        "source": "postgresql",
+        "response_time_ms": round(elapsed_ms, 3)
     }
 
 @router.post("/backtest")
@@ -202,3 +230,6 @@ def sync_market_data(request: StockSyncRequest):
         ) from error
 
     return result
+
+
+cache = CacheManager()
