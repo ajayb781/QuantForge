@@ -13,9 +13,10 @@ from src.connectors.repositery import (
 
 
 def sync_stock_data(
-    symbol: str,
-    company_name: str,
-    force_refresh: bool = False
+    symbol,
+    company_name,
+    force_refresh=False,
+    period="2y"
 ):
 
     existing_data = get_market_data(symbol, "1d")
@@ -30,7 +31,7 @@ def sync_stock_data(
 
     data = fetch_stock_data(
         symbol,
-        period="2y",
+        period=period,
         interval="1d"
     )
 
