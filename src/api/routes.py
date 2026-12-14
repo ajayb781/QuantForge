@@ -16,6 +16,13 @@ from time import perf_counter
 from src.api.schemas import StockSyncRequest
 from src.ingestion.service import sync_stock_data
 
+from celery.result import AsyncResult
+from celery.exceptions import CeleryError
+from kombu.exceptions import OperationalError
+
+from src.tasks.celery_app import celery_app
+from src.tasks.backtest_tasks import run_backtest_task
+
 from src.cache.cache_manager import CacheManager
 
 from src.connectors.backtest_repository import (
@@ -233,3 +240,48 @@ def sync_market_data(request: StockSyncRequest):
 
 
 cache = CacheManager()
+
+
+@router.post("/backtest/async", status_code=202)
+def submit_backtest(request: BacktestRequest):
+
+    try:
+        task = run_backtest_task.delay(
+            request.model_dump()
+        )
+
+    except (CeleryError, OperationalError) as error:
+        raise HTTPException(
+            status_code=503,
+            detail="Task service unavailable"
+        ) from error
+
+    return {
+        "task_id": task.id,
+        "status": "ACCEPTED",
+        "message": "Backtest submitted successfully"
+    }
+
+
+@router.get("/tasks/{task_id}")
+def get_task_status(task_id: str):
+
+    task = AsyncResult(
+        task_id,
+        app=celery_app
+    )
+
+    status = task.status
+
+    response = {
+        "task_id": task_id,
+        "status": status
+    }
+
+    if status == "SUCCESS":
+        response["result"] = task.result
+
+    elif status == "FAILURE":
+        response["error"] = "Backtest execution failed"
+
+    return jsonable_encoder(response)
