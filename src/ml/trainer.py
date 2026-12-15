@@ -3,7 +3,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier
 from src.ml.features import FEATURE_COLUMNS
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import RandomForestClassifier, ExtraTreesClassifier
 
 def train_logistic_regression(train):
 
@@ -57,6 +57,23 @@ def train_xgboost(train):
         reg_lambda=2.0,
         objective="binary:logistic",
         eval_metric="logloss",
+        random_state=42,
+        n_jobs=-1
+    )
+
+    model.fit(X_train, y_train)
+
+    return model
+
+def train_extra_trees(train):
+
+    X_train = train[FEATURE_COLUMNS]
+    y_train = train["target"]
+
+    model = ExtraTreesClassifier(
+        n_estimators=200,
+        max_depth=6,
+        min_samples_leaf=30,
         random_state=42,
         n_jobs=-1
     )

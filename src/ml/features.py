@@ -250,14 +250,15 @@ def generate_market_features(market_data):
     df["nifty_volatility"] = (
         df["nifty_return_1d"].rolling(20).std()
     )
-
+    df["nifty_close"] = df["Close"]
     return df[[
-        "Date",
-        "nifty_return_1d",
-        "nifty_return_5d",
-        "nifty_return_20d",
-        "nifty_ema_ratio",
-        "nifty_volatility"
+    "Date",
+    "nifty_close",
+    "nifty_return_1d",
+    "nifty_return_5d",
+    "nifty_return_20d",
+    "nifty_ema_ratio",
+    "nifty_volatility"
     ]]
 
 def add_market_context(stock_features, market_features):

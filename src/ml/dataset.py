@@ -47,6 +47,26 @@ def generate_dataset(
         np.nan
     )
 
+    df["future_nifty_close"] = (
+    df["nifty_close"].shift(-horizon)
+    )
+
+    df["future_nifty_return"] = (
+    df["future_nifty_close"]
+    / df["nifty_close"] - 1
+    )
+
+    df["excess_return"] = (
+    df["future_return"]
+    - df["future_nifty_return"]
+    )
+
+    df["target"] = np.where(
+        df["excess_return"].notna(),
+    (df["excess_return"] > 0).astype(int),
+    np.nan
+    )
+
     df = df.dropna(
         subset=FEATURE_COLUMNS + ["target", "target_date"]
     ).reset_index(drop=True)
