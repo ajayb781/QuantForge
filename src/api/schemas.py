@@ -1,7 +1,7 @@
 from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
-
+from datetime import date
 
 class BacktestRequest(BaseModel):
 
@@ -50,22 +50,56 @@ class BacktestRequest(BaseModel):
         default=0.001,
         ge=0,
         lt=1
-    )
+                            )
+    strategy: Literal["ema", "ml"] = "ema"
 
+    probability_threshold: float = Field(
+    default=0.5,
+    gt=0,
+    lt=1
+                                        )
+
+    start_date: str | None = Field(
+    default=None,
+    pattern=r"^\d{4}-\d{2}-\d{2}$"
+                                )
+
+    end_date: str | None = Field(
+    default=None,
+    pattern=r"^\d{4}-\d{2}-\d{2}$"
+                                )
     @model_validator(mode="after")
     def validate_periods(self):
 
-        if self.fast_period >= self.slow_period:
+        if self.strategy == "ema":
+
+            if self.fast_period >= self.slow_period:
+
+                raise ValueError(
+                "Fast EMA must be smaller than Slow EMA"
+                )
+
+        start = (
+        date.fromisoformat(self.start_date)
+        if self.start_date else None
+        )
+
+        end = (
+        date.fromisoformat(self.end_date)
+        if self.end_date else None
+        )
+
+        if start and end and start > end:
 
             raise ValueError(
-                "Fast EMA must be smaller than Slow EMA"
-            )
+            "Start date must be before or equal to end date"
+        )
 
         return self
 
 
 class OptimizationRequest(BacktestRequest):
-
+    strategy: Literal["ema"] = "ema"
     fast_periods: list[int] = Field(
         default_factory=lambda: [5, 10, 15, 20],
         min_length=1,

@@ -5,11 +5,17 @@ WORKDIR /app
 RUN pip install --no-cache-dir \
     "celery[redis]" \
     python-dotenv \
-    pandas \
-    numpy \
+    pandas==3.1.2 \
+    numpy==2.5.5 \
+    scipy==1.18.1 \
     "psycopg[binary]" \
-    fastapi
+    fastapi \
+    scikit-learn==1.10.0 \
+    joblib==1.6.0 \
+    tzdata
 
 COPY src/ ./src/
+
+COPY models/quantforge_ml_v2.joblib ./models/
 
 CMD ["celery", "-A", "src.tasks.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=2"]

@@ -18,13 +18,30 @@ class BacktestConfig:
     slippage: float = 0.0005
     commission_rate: float = 0.001
 
+    # New configuration parameters
+    strategy: str = "ema"
+    probability_threshold: float = 0.5
+
+    start_date: str | None = None
+    end_date: str | None = None
+
     def __post_init__(self):
 
         if self.initial_capital <= 0:
             raise ValueError("Capital must be positive")
 
-        if not 0 < self.fast_period < self.slow_period:
-            raise ValueError("Invalid EMA periods")
+        if self.strategy not in ("ema", "ml"):
+            raise ValueError("Invalid strategy")
+
+        if self.strategy == "ema":
+            if not 0 < self.fast_period < self.slow_period:
+                raise ValueError("Invalid EMA periods")
+
+        if not 0 < self.probability_threshold < 1:
+            raise ValueError("Invalid probability threshold")
+
+        if self.strategy == "ml" and self.interval != "1d":
+            raise ValueError("ML currently supports daily candles only")
 
         if not 0 < self.max_allocation <= 1:
             raise ValueError("Invalid allocation")

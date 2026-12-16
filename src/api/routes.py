@@ -25,6 +25,11 @@ from src.tasks.backtest_tasks import run_backtest_task
 
 from src.cache.cache_manager import CacheManager
 
+from functools import lru_cache
+from datetime import date
+
+from src.ml.inference import MLPredictor
+
 from src.connectors.backtest_repository import (
     save_backtest,
     get_backtest_runs,
@@ -285,3 +290,93 @@ def get_task_status(task_id: str):
         response["error"] = "Backtest execution failed"
 
     return jsonable_encoder(response)
+
+@lru_cache(maxsize=1)
+def get_ml_predictor():
+
+    try:
+        return MLPredictor()
+
+    except FileNotFoundError as error:
+
+        raise HTTPException(
+            status_code=503,
+            detail="ML model unavailable"
+        ) from error
+
+
+@router.get("/ml/predict/{symbol}")
+def ml_predict(symbol: str, as_of: date | None = None):
+
+    predictor = get_ml_predictor()
+
+    try:
+
+        return predictor.predict(
+            symbol.upper(),
+            as_of=as_of
+        )
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        ) from error
+
+
+@router.get("/ml/history/{symbol}")
+def ml_history(symbol: str):
+
+    predictor = get_ml_predictor()
+
+    try:
+
+        predictions = predictor.predict_history(
+            symbol.upper()
+        )
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        ) from error
+
+    records = []
+
+    for row in predictions.itertuples(index=False):
+
+        records.append({
+            "timestamp": row.Date.isoformat(),
+            "symbol": row.Symbol,
+            "probability_outperformance": float(
+                row.probability_outperformance
+            )
+        })
+
+    return {
+        "symbol": symbol.upper(),
+        "model": predictor.artifact["model_name"],
+        "version": predictor.artifact["version"],
+        "prediction_horizon": predictor.artifact[
+            "prediction_horizon"
+        ],
+        "total_predictions": len(records),
+        "status": "experimental",
+        "predictions": records
+    }
+
+
+@router.get("/ml/model")
+def ml_model_metadata():
+
+    predictor = get_ml_predictor()
+
+    metadata = {
+        key: value
+        for key, value in predictor.artifact.items()
+        if key != "model"
+    }
+
+    return jsonable_encoder(metadata)

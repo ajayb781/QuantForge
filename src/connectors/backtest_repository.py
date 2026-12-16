@@ -6,6 +6,32 @@ from src.connectors.get_connection import get_connections
 
 def save_backtest(config, result):
 
+    strategy_name = {
+        "ema": "EMA_CROSSOVER",
+        "ml": "ML_EXTRA_TREES"
+    }[config.strategy]
+
+    # Convert dataclass into dictionary
+    configuration = asdict(config)
+
+    # Store actual backtesting period
+    configuration["actual_start_date"] = (
+        result["start_date"]
+    )
+
+    configuration["actual_end_date"] = (
+        result["end_date"]
+    )
+
+    # Store model information
+    configuration["model_name"] = result.get(
+        "model_name"
+    )
+
+    configuration["model_version"] = result.get(
+        "model_version"
+    )
+
     with get_connections() as conn:
 
         with conn.cursor() as cur:
@@ -31,8 +57,8 @@ def save_backtest(config, result):
                 """,
                 (
                     config.symbol,
-                    "EMA_CROSSOVER",
-                    Jsonb(asdict(config)),
+                    strategy_name,
+                    Jsonb(configuration),
                     result["initial_capital"],
                     result["final_equity"],
                     result["net_profit"],
@@ -113,6 +139,7 @@ def get_backtest_runs():
         dict(zip(columns, row))
         for row in records
     ]
+
 
 def get_backtest_trades(backtest_id):
 
