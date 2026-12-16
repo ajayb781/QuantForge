@@ -1,0 +1,275 @@
+.app {
+  min-height: 100vh;
+}
+
+.navbar {
+  height: 68px;
+  display: flex;
+  align-items: center;
+  gap: 42px;
+  padding: 0 5%;
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+
+.brand svg {
+  color: #3266d5;
+}
+
+.nav-active {
+  color: #3266d5;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.workspace {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 28px 5%;
+}
+
+.page-heading {
+  margin-bottom: 22px;
+}
+
+.page-heading h1 {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.8px;
+}
+
+.stock-panel {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.stock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 25px;
+}
+
+.stock-header h2 {
+  font-size: 21px;
+  margin: 0 0 6px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+.stock-symbol {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.stock-price {
+  text-align: right;
+}
+
+.stock-price h2 {
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-date {
+  display: block;
+  margin-top: 7px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.positive {
+  color: #169873;
+  font-size: 14px;
+}
+
+.negative {
+  color: #de4c52;
+  font-size: 14px;
+}
+
+.chart-toolbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 25px;
+  border-block: 1px solid #edf0f2;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.chart-container {
+  width: 100%;
+  height: 450px;
+}
+
+.chart-footer {
+  padding: 14px 25px;
+  display: flex;
+  justify-content: space-between;
+  color: #64748b;
+  font-size: 12px;
+  border-top: 1px solid #edf0f2;
+}
+
+.chart-footer a:hover {
+  color: #3266d5;
+}
+
+.loading,
+.error {
+  padding: 25px;
+}
+
+.error {
+  color: #de4c52;
+}
+
+
+/* STOCK SEARCH */
+
+.stock-search {
+  position: relative;
+  margin-left: auto;
+  width: 340px;
+  z-index: 100;
+}
+
+.search-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #64748b;
+  transition: border-color 0.15s ease;
+}
+
+.search-input:focus-within {
+  border-color: #3266d5;
+  background: white;
+}
+
+.search-input input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  color: #17212b;
+}
+
+.search-input input::placeholder {
+  color: #94a3b8;
+}
+
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px #17212b12;
+  overflow: auto;
+  max-height: 340px;
+}
+
+.search-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-bottom: 1px solid #f0f2f5;
+  background: white;
+  color: #17212b;
+  transition: background 0.15s ease;
+}
+
+.search-result:last-child {
+  border-bottom: none;
+}
+
+.search-result:hover {
+  background: #f7f8fa;
+}
+
+.search-result strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.search-result small {
+  color: #64748b;
+  font-size: 12px;
+  display: block;
+  margin-top: 5px;
+}
+
+.search-result span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.search-message {
+  padding: 15px;
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 600px) {
+
+  .navbar {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 15px 5%;
+  }
+
+  .stock-search {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .stock-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .stock-price {
+    text-align: left;
+  }
+
+  .chart-container {
+    height: 350px;
+  }
+
+  .chart-footer {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+}
