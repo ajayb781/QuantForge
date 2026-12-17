@@ -14,7 +14,10 @@ from fastapi import Query
 from src.ingestion.stock_search import search_stocks
 from time import perf_counter
 from src.api.schemas import StockSyncRequest
-from src.ingestion.service import sync_stock_data
+from src.ingestion.service import (
+    sync_stock_data,
+    ensure_current_market_data
+)
 
 from celery.result import AsyncResult
 from celery.exceptions import CeleryError
@@ -29,6 +32,8 @@ from functools import lru_cache
 from datetime import date
 
 from src.ml.inference import MLPredictor
+
+
 
 from src.connectors.backtest_repository import (
     save_backtest,
@@ -61,7 +66,7 @@ def market_data(symbol: str = "SBIN.NS"):
 
     print(f"CACHE MISS: {symbol}")
 
-    data = get_market_data(symbol, "1d")
+    data = ensure_current_market_data(symbol)
 
     if data.empty:
         raise HTTPException(
