@@ -14,8 +14,12 @@ RUN pip install --no-cache-dir \
     joblib==1.6.0 \
     tzdata
 
-COPY src/ ./src/
+RUN useradd --create-home --uid 10001 --user-group quantforge
 
-COPY models/quantforge_ml_v2.joblib ./models/
+COPY --chown=quantforge:quantforge src/ ./src/
+
+COPY --chown=quantforge:quantforge models/quantforge_ml_v2.joblib ./models/
+
+USER quantforge
 
 CMD ["celery", "-A", "src.tasks.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=2"]

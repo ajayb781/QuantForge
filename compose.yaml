@@ -1,0 +1,40 @@
+name: quantforge
+
+services:
+
+  quantforge-redis:
+    image: redis:7-alpine
+    container_name: quantforge-redis
+
+    ports:
+      - "127.0.0.1:6379:6379"
+
+    command: redis-server --appendonly yes
+
+    volumes:
+      - redis_data:/data
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  quantforge-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+
+    image: quantforge-worker:latest
+
+    container_name: quantforge-worker
+
+    env_file:
+      - .env.worker
+
+    depends_on:
+      quantforge-redis:
+        condition: service_healthy
+
+volumes:
+  redis_data:
